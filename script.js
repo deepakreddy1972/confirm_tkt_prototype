@@ -1,53 +1,44 @@
-/* ConfirmTicket — self-contained local prototype database */
 "use strict";
-const $ = id => document.getElementById(id);
-const money = value => "₹" + Number(value || 0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
-const STORE = "confirmticket_prototype_v2";
-const today = new Date(); const dateIn = days => { const d=new Date(today); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); };
-const seed = {
-  events:[
-    {event_id:1001,event_name:"Campus Music Night",category:"Music",venue:"University Open-Air Theatre",event_date:dateIn(12),available_seats:118,ticket_price:499,description:"An evening of live music, student bands and great vibes."},
-    {event_id:1002,event_name:"Tech Innovators Summit",category:"Technology",venue:"Main Auditorium",event_date:dateIn(19),available_seats:84,ticket_price:799,description:"Ideas, demos and conversations about tomorrow's technology."},
-    {event_id:1003,event_name:"Inter-College Football Final",category:"Sports",venue:"University Sports Ground",event_date:dateIn(25),available_seats:240,ticket_price:199,description:"Cheer for your favourite team at the campus final."},
-    {event_id:1004,event_name:"UI/UX Design Workshop",category:"Workshop",venue:"Innovation Lab, Block B",event_date:dateIn(31),available_seats:35,ticket_price:349,description:"A hands-on workshop to turn ideas into intuitive interfaces."},
-    {event_id:1005,event_name:"Cultural Fest 2027",category:"Culture",venue:"Central Campus",event_date:dateIn(40),available_seats:300,ticket_price:599,description:"Celebrate music, dance, art and campus culture."},
-    {event_id:1006,event_name:"AI & Data Science Bootcamp",category:"Technology",venue:"Computer Science Seminar Hall",event_date:dateIn(48),available_seats:50,ticket_price:999,description:"Learn practical AI and data science concepts with demos."}
-  ],
-  customers:[
-    {customer_id:501,full_name:"Aarav Kumar",email:"aarav.demo@example.com",phone:"9000000001",created_at:new Date().toISOString(),demo_record:true},
-    {customer_id:502,full_name:"Diya Sharma",email:"diya.demo@example.com",phone:"9000000002",created_at:new Date().toISOString(),demo_record:true}
-  ],
-  bookings:[
-    {booking_id:10001,customer_id:501,event_id:1001,tickets:2,booking_date:new Date().toISOString(),status:"Confirmed",total_amount:998},
-    {booking_id:10002,customer_id:502,event_id:1002,tickets:1,booking_date:new Date().toISOString(),status:"Confirmed",total_amount:799}
-  ],
-  payments:[
-    {payment_id:7001,booking_id:10001,amount:998,payment_method:"Demo UPI",payment_status:"Demo paid",payment_date:new Date().toISOString()},
-    {payment_id:7002,booking_id:10002,amount:799,payment_method:"Demo UPI",payment_status:"Demo paid",payment_date:new Date().toISOString()}
-  ]
-};
-let db, currentUser=null, currentMode="login", selectedTable="events";
-function loadDB(){try{const saved=localStorage.getItem(STORE);db=saved?JSON.parse(saved):structuredClone(seed); if(!db.events?.length)db.events=structuredClone(seed.events); ["customers","bookings","payments"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});}catch(e){db=structuredClone(seed);} saveDB();}
-function saveDB(){localStorage.setItem(STORE,JSON.stringify(db));}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function formatDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"Date TBA";}
-function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
-function showModal(id){$(id).classList.add("show");$(id).setAttribute("aria-hidden","false");}
-function closeModal(id){$(id).classList.remove("show");$(id).setAttribute("aria-hidden","true");}
-function navigate(){const id=(location.hash||"#home").slice(1);const page=$(id)&&$(id).classList.contains("page")?id:"home";document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));document.querySelectorAll("[data-page]").forEach(a=>a.classList.toggle("nav-active",a.dataset.page===page));$("main-nav").classList.remove("nav-open");if(page==="database")renderDatabase();if(page==="my-bookings")renderBookings();window.scrollTo({top:0,behavior:"smooth"});}
-function setAuthMode(mode){currentMode=mode;const signup=mode==="signup";$("auth-title").textContent=signup?"Create your account":"Login to your account";$("auth-submit").textContent=signup?"Create Account":"Login";$("name-wrap").classList.toggle("hidden",!signup);$("phone-wrap").classList.toggle("hidden",!signup);$("login-tab").classList.toggle("active",!signup);$("signup-tab").classList.toggle("active",signup);$("auth-message").textContent="";}
-function updateAccount(){const area=$("account-area");if(!currentUser){area.innerHTML='<button class="btn btn-outline" id="open-auth">Login / Register</button>';}else{area.innerHTML=`<span class="muted user-greeting">Hi, ${escapeHtml(currentUser.full_name.split(" ")[0])}</span><button class="btn btn-outline" id="logout">Logout</button>`;}const open=$("open-auth");if(open)open.onclick=()=>{setAuthMode("login");showModal("auth-modal");};const logout=$("logout");if(logout)logout.onclick=()=>{currentUser=null;sessionStorage.removeItem("ct_current_user");updateAccount();renderBookings();toast("Logged out successfully.");};}
-function currentCustomer(){return db.customers.find(c=>c.customer_id===currentUser?.customer_id);}
-function renderEvents(){const term=$("event-search").value.trim().toLowerCase(),cat=$("category-filter").value;const list=db.events.filter(e=>(cat==="all"||e.category===cat)&&(`${e.event_name} ${e.venue} ${e.category}`.toLowerCase().includes(term))).sort((a,b)=>a.event_date.localeCompare(b.event_date));$("events-message").textContent=list.length?`${list.length} event(s) available`:"No events match your search."; $("events-grid").innerHTML=list.map(e=>`<article class="event-card"><p class="eyebrow">${escapeHtml(e.category)} EXPERIENCE</p><h3>${escapeHtml(e.event_name)}</h3><p class="event-description">${escapeHtml(e.description||"Join us for this experience.")}</p><div class="event-meta">📍 ${escapeHtml(e.venue)}<br>📅 ${formatDate(e.event_date)}</div><div class="event-bottom"><div><div class="price">${money(e.ticket_price)} <span class="seats">/ ticket</span></div><div class="seats">${e.available_seats} seats available</div></div><button class="btn btn-primary book-btn" data-id="${e.event_id}" ${e.available_seats<=0?"disabled":""}>Book now</button></div></article>`).join("");document.querySelectorAll(".book-btn").forEach(b=>b.onclick=()=>openBooking(Number(b.dataset.id)));}
-function handleAuth(e){e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(currentMode==="signup"){const name=$("full-name").value.trim(),phone=$("phone").value.trim();if(!name){$("auth-message").textContent="Please enter your full name.";return;}if(db.customers.some(c=>c.email===email)){$("auth-message").textContent="An account with this email already exists. Please login.";return;}const customer={customer_id:nextId("customers","customer_id",501),full_name:name,email,phone,created_at:new Date().toISOString(),demo_password:password};db.customers.push(customer);saveDB();currentUser=customer;}else{const customer=db.customers.find(c=>c.email===email&&c.demo_password===password);if(!customer){$("auth-message").textContent="Email or password is incorrect. Create a demo account if this is your first visit.";return;}currentUser=customer;}sessionStorage.setItem("ct_current_user",String(currentUser.customer_id));updateAccount();closeModal("auth-modal");$("auth-form").reset();renderBookings();renderDatabase();toast(currentMode==="signup"?"Demo account created!":"Welcome back!");}
-function nextId(table,key,start){return Math.max(start-1,...db[table].map(x=>Number(x[key])||0))+1;}
-function openBooking(id){if(!currentUser){setAuthMode("login");showModal("auth-modal");$("auth-message").textContent="Please login or create a demo account before booking.";return;}const ev=db.events.find(e=>e.event_id===id);if(!ev||ev.available_seats<1)return;$("booking-event-id").value=id;$("booking-event-name").textContent=ev.event_name;$("booking-event-detail").textContent=`${ev.venue} · ${formatDate(ev.event_date)} · ${ev.available_seats} seats left`;$("ticket-count").max=Math.min(10,ev.available_seats);$("ticket-count").value=1;$("booking-total").textContent=money(ev.ticket_price);$("booking-message").textContent="";showModal("booking-modal");}
-function updateTotal(){const ev=db.events.find(e=>e.event_id===Number($("booking-event-id").value));if(ev)$("booking-total").textContent=money(ev.ticket_price*Math.max(0,Number($("ticket-count").value)||0));}
-function confirmBooking(e){e.preventDefault();const ev=db.events.find(x=>x.event_id===Number($("booking-event-id").value)),qty=Number($("ticket-count").value);if(!currentUser){$("booking-message").textContent="Please login first.";return;}if(!ev||!Number.isInteger(qty)||qty<1||qty>10||qty>ev.available_seats){$("booking-message").textContent="Please choose a valid number of tickets. Check the available seats.";return;}const total=ev.ticket_price*qty;const booking={booking_id:nextId("bookings","booking_id",10001),customer_id:currentUser.customer_id,event_id:ev.event_id,tickets:qty,booking_date:new Date().toISOString(),status:"Confirmed",total_amount:total};ev.available_seats-=qty;db.bookings.push(booking);db.payments.push({payment_id:nextId("payments","payment_id",7001),booking_id:booking.booking_id,amount:total,payment_method:"Demo UPI",payment_status:"Demo paid",payment_date:new Date().toISOString()});saveDB();closeModal("booking-modal");$("receipt-content").innerHTML=`<div class="receipt-line"><span>Booking reference</span><strong>#CT${booking.booking_id}</strong></div><div class="receipt-line"><span>Event</span><strong>${escapeHtml(ev.event_name)}</strong></div><div class="receipt-line"><span>Date</span><strong>${formatDate(ev.event_date)}</strong></div><div class="receipt-line"><span>Tickets</span><strong>${qty}</strong></div><div class="receipt-line"><span>Total</span><strong>${money(total)}</strong></div><p class="fine-print">Payment status: Demo paid · No real money collected.</p>`;showModal("receipt-modal");renderEvents();renderBookings();renderDatabase();toast("Booking confirmed!");}
-function renderBookings(){if(!currentUser){$("bookings-message").textContent="Login to see your booking history. Create a demo account to try booking."; $("bookings-list").innerHTML="";return;}const rows=db.bookings.filter(b=>b.customer_id===currentUser.customer_id).sort((a,b)=>b.booking_date.localeCompare(a.booking_date));$("bookings-message").textContent=rows.length?`${rows.length} booking(s) found`:"You haven't made any bookings yet. Explore events above!";$("bookings-list").innerHTML=rows.map(b=>{const ev=db.events.find(x=>x.event_id===b.event_id);return `<article class="booking-row"><div><h3>${escapeHtml(ev?.event_name||"Event")}</h3><p>Booking #${b.booking_id} · ${b.tickets} ticket(s) · ${formatDate(ev?.event_date)}<br>Booked on ${new Date(b.booking_date).toLocaleString("en-IN")}</p></div><div class="booking-actions"><div><span class="status ${b.status==="Cancelled"?"cancelled":""}">${escapeHtml(b.status)}</span><p class="price booking-price">${money(b.total_amount)}</p></div>${b.status!=="Cancelled"&&ev&&new Date(ev.event_date+"T23:59:59")>new Date()?`<button class="btn btn-outline cancel-btn" data-id="${b.booking_id}">Cancel</button>`:""}</div></article>`;}).join("");document.querySelectorAll(".cancel-btn").forEach(btn=>btn.onclick=()=>cancelBooking(Number(btn.dataset.id)));}
-function cancelBooking(id){const b=db.bookings.find(x=>x.booking_id===id);if(!b||b.status==="Cancelled")return;if(!confirm("Cancel this demo booking? The tickets will be returned to availability."))return;b.status="Cancelled";const ev=db.events.find(x=>x.event_id===b.event_id);if(ev)ev.available_seats+=b.tickets;const pay=db.payments.find(p=>p.booking_id===id);if(pay)pay.payment_status="Demo refund";saveDB();renderEvents();renderBookings();renderDatabase();toast("Booking cancelled and seats restored.");}
-const columns={events:[["event_id","Event ID"],["event_name","Event"],["category","Category"],["venue","Venue"],["event_date","Date"],["available_seats","Seats"],["ticket_price","Price (₹)"]],customers:[["customer_id","Customer ID"],["full_name","Name"],["email","Email"],["phone","Phone"],["created_at","Created"]],bookings:[["booking_id","Booking ID"],["customer_id","Customer ID"],["event_id","Event ID"],["tickets","Tickets"],["booking_date","Booked on"],["status","Status"],["total_amount","Total (₹)"]],payments:[["payment_id","Payment ID"],["booking_id","Booking ID"],["amount","Amount (₹)"],["payment_method","Method"],["payment_status","Payment status"],["payment_date","Date"]]};
-function renderDatabase(){if(!db)return;Object.keys(columns).forEach(k=>$("count-"+k).textContent=db[k].length);const cols=columns[selectedTable];$("database-head").innerHTML="<tr>"+cols.map(c=>`<th>${c[1]}</th>`).join("")+"</tr>";$("database-body").innerHTML=db[selectedTable].length?db[selectedTable].map(row=>"<tr>"+cols.map(c=>{let v=row[c[0]]??"—";if(c[0].includes("date"))v=v==="—"?v:new Date(v.length===10?v+"T00:00:00":v).toLocaleString("en-IN");if(c[0]==="ticket_price"||c[0]==="total_amount"||c[0]==="amount")v=money(v);return `<td>${escapeHtml(v)}</td>`;}).join("")+"</tr>").join(""):`<tr><td colspan="${cols.length}" class="empty-cell">No records yet. Create a demo booking to add records.</td></tr>`;$("database-message").textContent=`Showing ${db[selectedTable].length} record(s) in the ${selectedTable} table.`;}
-function exportDB(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="confirmticket-database.json";a.click();URL.revokeObjectURL(url);toast("Database JSON exported.");}
-function init(){loadDB();const id=Number(sessionStorage.getItem("ct_current_user"));if(id)currentUser=db.customers.find(c=>c.customer_id===id)||null;updateAccount();renderEvents();renderBookings();renderDatabase();navigate();window.addEventListener("hashchange",navigate);$("mobile-menu").onclick=()=>$("main-nav").classList.toggle("nav-open");$("open-auth").onclick=()=>{setAuthMode("login");showModal("auth-modal");};$("login-tab").onclick=()=>setAuthMode("login");$("signup-tab").onclick=()=>setAuthMode("signup");$("auth-form").addEventListener("submit",handleAuth);$("booking-form").addEventListener("submit",confirmBooking);$("ticket-count").addEventListener("input",updateTotal);$("refresh-events").onclick=renderEvents;$("refresh-bookings").onclick=renderBookings;$("event-search").addEventListener("input",renderEvents);$("category-filter").addEventListener("change",renderEvents);$("export-database").onclick=exportDB;$("receipt-done").onclick=()=>closeModal("receipt-modal");document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll(".modal-backdrop").forEach(back=>back.addEventListener("click",e=>{if(e.target===back)closeModal(back.id);}));document.querySelectorAll(".db-tab").forEach(b=>b.onclick=()=>{selectedTable=b.dataset.table;document.querySelectorAll(".db-tab").forEach(x=>x.classList.toggle("active",x===b));renderDatabase();});}
-document.addEventListener("DOMContentLoaded",init);
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem("confirmticket"))||{events:[{event_id:1,event_name:"Music Night",category:"Music",venue:"Auditorium",available_seats:100,ticket_price:499},{event_id:2,event_name:"Tech Summit",category:"Technology",venue:"Main Hall",available_seats:80,ticket_price:799}],customers:[],bookings:[],payments:[]};
+let user=null,table="events";
+const save=()=>localStorage.setItem("confirmticket",JSON.stringify(db));
+const next=(t,k)=>Math.max(0,...db[t].map(x=>x[k]))+1;
+function renderEvents(){
+ $("events-grid").innerHTML=db.events.map(e=>`<article class="event-card"><h3>${e.event_name}</h3><p>${e.category} | ${e.venue}</p><p>₹${e.ticket_price} | ${e.available_seats} seats</p><button onclick="book(${e.event_id})">Book Now</button></article>`).join("");
+}
+function register(name,email,phone){
+ if(db.customers.some(c=>c.email===email))return alert("Email exists");
+ db.customers.push({customer_id:next("customers","customer_id"),full_name:name,email,phone});save();alert("Registered!");
+}
+function login(email){
+ user=db.customers.find(c=>c.email===email);alert(user?"Login successful":"Account not found");
+}
+function book(id){
+ if(!user)return alert("Login first");
+ let e=db.events.find(x=>x.event_id===id),q=+prompt("Number of tickets?");
+ if(!e||q<1||q>e.available_seats)return alert("Invalid tickets");
+ let total=q*e.ticket_price,b=next("bookings","booking_id");
+ e.available_seats-=q;
+ db.bookings.push({booking_id:b,customer_id:user.customer_id,event_id:id,tickets:q,status:"Confirmed",total_amount:total});
+ db.payments.push({payment_id:next("payments","payment_id"),booking_id:b,amount:total,payment_status:"Demo paid"});
+ save();renderEvents();renderBookings();renderDatabase();alert("Booking confirmed!");
+}
+function renderBookings(){
+ $("bookings-list").innerHTML=user?db.bookings.filter(b=>b.customer_id===user.customer_id).map(b=>`<p>Booking #${b.booking_id} | ${b.status} | ₹${b.total_amount}</p>`).join(""):"Please login";
+}
+function cancelBooking(id){
+ let b=db.bookings.find(x=>x.booking_id===id);if(!b||b.status==="Cancelled")return;
+ b.status="Cancelled";db.events.find(e=>e.event_id===b.event_id).available_seats+=b.tickets;save();renderEvents();renderBookings();
+}
+function renderDatabase(){
+ $("database-body").innerHTML=db[table].map(r=>`<tr>${Object.values(r).map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+}
+function exportDB(){
+ let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)]));a.href=u;a.download="confirmticket-database.json";a.click();URL.revokeObjectURL(u);
+}
+function init(){
+ renderEvents();renderBookings();renderDatabase();$("export-database").onclick=exportDB;
+ document.querySelectorAll(".db-tab").forEach(b=>b.onclick=()=>{table=b.dataset.table;renderDatabase();});
+}
+save();document.addEventListener("DOMContentLoaded",init);
