@@ -469,3 +469,5 @@ window.exportDB = exportDB;
 
 // START APPLICATION
 document.addEventListener("DOMContentLoaded", init);
+window.loadEvents = loadEvents;
+window.loadBookings = loadBookings;
