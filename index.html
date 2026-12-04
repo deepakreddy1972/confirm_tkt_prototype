@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,19 +9,31 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- HEADER -->
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="ConfirmTicket home"><span class="brand-mark">CT</span><span>ConfirmTicket</span></a>
+    <a class="brand" href="#home" aria-label="ConfirmTicket home">
+      <span class="brand-mark">CT</span>
+      <span>ConfirmTicket</span>
+    </a>
+
     <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+
     <nav id="main-nav">
       <a href="#events" data-page="events">Events</a>
       <a href="#my-bookings" data-page="my-bookings">My Bookings</a>
       <a href="#database" data-page="database">Database</a>
       <a href="#about" data-page="about">About</a>
     </nav>
-    <div id="account-area"><button class="btn btn-outline" id="open-auth">Login / Register</button></div>
+
+    <div id="account-area">
+      <button class="btn btn-outline" id="open-auth">Login / Register</button>
+    </div>
   </header>
 
   <main>
+
+    <!-- HOME PAGE -->
     <section class="page active" id="home">
       <section class="hero">
         <div class="hero-copy">
@@ -29,109 +42,493 @@
           <p>Discover events, reserve your seats, and keep your bookings together in one place.</p>
           <a class="btn btn-primary" href="#events">Explore Events</a>
         </div>
-        <div class="hero-art" aria-hidden="true"><div class="ticket-shape"><span>ADMIT ONE</span><strong>CT</strong><small>GOOD TIMES AHEAD</small></div></div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="ticket-shape">
+            <span>ADMIT ONE</span>
+            <strong>CT</strong>
+            <small>GOOD TIMES AHEAD</small>
+          </div>
+        </div>
       </section>
+
       <section class="section">
-        <div class="section-heading"><div><p class="eyebrow">A SIMPLE WAY TO BOOK</p><h2>Book in three easy steps</h2></div></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A SIMPLE WAY TO BOOK</p>
+            <h2>Book in three easy steps</h2>
+          </div>
+        </div>
+
         <div class="steps-grid">
-          <article class="step-card"><span>01</span><h3>Find an event</h3><p>Explore concerts, workshops, sports and campus experiences.</p></article>
-          <article class="step-card"><span>02</span><h3>Choose your seats</h3><p>Select the number of tickets and review your total before confirming.</p></article>
-          <article class="step-card"><span>03</span><h3>You're confirmed</h3><p>See your booking reference and find all your bookings in one place.</p></article>
+          <article class="step-card">
+            <span>01</span>
+            <h3>Find an event</h3>
+            <p>Explore concerts, workshops, sports and campus experiences.</p>
+          </article>
+
+          <article class="step-card">
+            <span>02</span>
+            <h3>Choose your seats</h3>
+            <p>Select the number of tickets and review your total before confirming.</p>
+          </article>
+
+          <article class="step-card">
+            <span>03</span>
+            <h3>You're confirmed</h3>
+            <p>See your booking reference and find all your bookings in one place.</p>
+          </article>
         </div>
       </section>
     </section>
 
+    <!-- EVENTS PAGE -->
     <section class="page" id="events">
       <section class="section page-section">
-        <div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT EXPERIENCE</p><h2>Upcoming Events</h2></div><button class="btn btn-outline" id="refresh-events">Refresh</button></div>
-        <div class="toolbar"><input id="event-search" type="search" placeholder="Search events or venues…" aria-label="Search events"><select id="category-filter" aria-label="Filter by category"><option value="all">All categories</option><option>Music</option><option>Technology</option><option>Sports</option><option>Workshop</option><option>Culture</option></select></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FIND YOUR NEXT EXPERIENCE</p>
+            <h2>Upcoming Events</h2>
+          </div>
+          <button class="btn btn-outline" id="refresh-events">Refresh</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="event-search" type="search"
+                 placeholder="Search events or venues…"
+                 aria-label="Search events">
+
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="all">All categories</option>
+            <option>Music</option>
+            <option>Technology</option>
+            <option>Sports</option>
+            <option>Workshop</option>
+            <option>Culture</option>
+          </select>
+        </div>
+
         <p id="events-message" class="message">Loading events…</p>
         <div id="events-grid" class="events-grid"></div>
       </section>
     </section>
 
+    <!-- MY BOOKINGS PAGE -->
     <section class="page" id="my-bookings">
       <section class="section page-section">
-        <div class="section-heading"><div><p class="eyebrow">ALL IN ONE PLACE</p><h2>My Bookings</h2></div><button class="btn btn-outline" id="refresh-bookings">Refresh</button></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ALL IN ONE PLACE</p>
+            <h2>My Bookings</h2>
+          </div>
+          <button class="btn btn-outline" id="refresh-bookings">Refresh</button>
+        </div>
+
         <p id="bookings-message" class="message">Login to see your booking history.</p>
         <div id="bookings-list" class="bookings-list"></div>
       </section>
     </section>
 
+    <!-- DATABASE PAGE -->
     <section class="page" id="database">
       <section class="section page-section">
-        <div class="section-heading"><div><p class="eyebrow">BEHIND THE BOOKING</p><h2>Database Explorer</h2><p class="muted">Sample records used by this working prototype.</p></div><button class="btn btn-outline" id="export-database">Export database JSON</button></div>
-        <div class="database-note"><strong>Prototype database</strong><span>Records are stored in this browser using local storage. Create a booking to see the tables update instantly. This is sample project data, not a live payment system.</span></div>
-        <div class="db-tabs" role="tablist" aria-label="Database tables">
-          <button class="db-tab active" data-table="events">Events <span id="count-events">0</span></button>
-          <button class="db-tab" data-table="customers">Customers <span id="count-customers">0</span></button>
-          <button class="db-tab" data-table="bookings">Bookings <span id="count-bookings">0</span></button>
-          <button class="db-tab" data-table="payments">Payments <span id="count-payments">0</span></button>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BEHIND THE BOOKING</p>
+            <h2>Database Explorer</h2>
+            <p class="muted">Live records stored in your Supabase database.</p>
+          </div>
+
+          <button class="btn btn-outline" id="export-database">
+            Export database JSON
+          </button>
         </div>
-        <div class="table-wrap"><table class="data-table"><thead id="database-head"></thead><tbody id="database-body"></tbody></table></div>
-        <p class="message" id="database-message">Choose a table to inspect its records.</p>
+
+        <div class="database-note">
+          <strong>Supabase database</strong>
+          <span>
+            These records are loaded from your online database.
+            Registration, events, bookings and tickets are stored in Supabase.
+          </span>
+        </div>
+
+        <div class="db-tabs" role="tablist" aria-label="Database tables">
+
+          <button class="db-tab active" data-table="events">
+            Events <span id="count-events">0</span>
+          </button>
+
+          <button class="db-tab" data-table="profiles">
+            Profiles <span id="count-profiles">0</span>
+          </button>
+
+          <button class="db-tab" data-table="bookings">
+            Bookings <span id="count-bookings">0</span>
+          </button>
+
+          <button class="db-tab" data-table="tickets">
+            Tickets <span id="count-tickets">0</span>
+          </button>
+
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="database-head"></thead>
+            <tbody id="database-body"></tbody>
+          </table>
+        </div>
+
+        <p class="message" id="database-message">
+          Choose a table to inspect its records.
+        </p>
+
       </section>
     </section>
 
+    <!-- ABOUT PAGE -->
     <section class="page" id="about">
       <section class="section page-section">
-        <p class="eyebrow">ABOUT THE PROJECT</p><h2>Ticket booking, made simple.</h2>
-        <p class="about-copy">ConfirmTicket is a student project prototype that demonstrates the main steps of an online event-ticket booking system. Users can create a demo account, browse sample events, reserve tickets, and view their booking records.</p>
+        <p class="eyebrow">ABOUT THE PROJECT</p>
+        <h2>Ticket booking, made simple.</h2>
+
+        <p class="about-copy">
+          ConfirmTicket is a student project prototype that demonstrates
+          the main steps of an online event-ticket booking system.
+          Users can create an account, browse events, reserve tickets,
+          and view their booking records.
+        </p>
+
         <div class="steps-grid about-grid">
-          <article class="step-card"><h3>Authentication</h3><p>Demo registration and login with a browser-stored profile.</p></article>
-          <article class="step-card"><h3>Booking management</h3><p>Bookings, totals, payment records and available seats update together.</p></article>
-          <article class="step-card"><h3>Database view</h3><p>Inspect sample Events, Customers, Bookings and Payments tables.</p></article>
+
+          <article class="step-card">
+            <h3>Authentication</h3>
+            <p>Registration and login using Supabase Authentication.</p>
+          </article>
+
+          <article class="step-card">
+            <h3>Booking management</h3>
+            <p>Bookings, totals, ticket records and available seats.</p>
+          </article>
+
+          <article class="step-card">
+            <h3>Database view</h3>
+            <p>Inspect Events, Profiles, Bookings and Tickets tables.</p>
+          </article>
+
         </div>
-        <p class="database-note"><strong>Important:</strong><span>This is a prototype. Passwords and records are stored locally in this browser for demonstration only. Do not use real passwords or payment information. No real payment is collected.</span></p>
+
+        <p class="database-note">
+          <strong>Important:</strong>
+          <span>
+            This is a student project prototype.
+            Payments are simulated and no real money is collected.
+          </span>
+        </p>
       </section>
     </section>
+
   </main>
 
-  <footer><strong>ConfirmTicket</strong><span>Simple event ticket booking prototype.</span><small>Student project demonstration · Demo payments only; no real money is collected.</small></footer>
+  <!-- FOOTER -->
+  <footer>
+    <strong>ConfirmTicket</strong>
+    <span>Simple event ticket booking prototype.</span>
+    <small>Student project demonstration · Demo payments only.</small>
+  </footer>
 
+  <!-- AUTHENTICATION MODAL -->
   <div class="modal-backdrop" id="auth-modal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button class="modal-close" data-close="auth-modal" aria-label="Close">×</button>
-      <p class="eyebrow">WELCOME TO CONFIRMTICKET</p><h2 id="auth-title">Login to your account</h2>
-      <div class="tabs"><button class="tab active" id="login-tab" type="button">Login</button><button class="tab" id="signup-tab" type="button">Create account</button></div>
+
+    <div class="modal" role="dialog" aria-modal="true"
+         aria-labelledby="auth-title">
+
+      <button class="modal-close" data-close="auth-modal"
+              aria-label="Close">×</button>
+
+      <p class="eyebrow">WELCOME TO CONFIRMTICKET</p>
+      <h2 id="auth-title">Login to your account</h2>
+
+      <div class="tabs">
+        <button class="tab active" id="login-tab" type="button">Login</button>
+        <button class="tab" id="signup-tab" type="button">Create account</button>
+      </div>
+
       <form id="auth-form">
-        <label id="name-wrap" class="hidden">Full name<input id="full-name" autocomplete="name" placeholder="Your full name"></label>
-        <label>Email address<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label id="phone-wrap" class="hidden">Phone number<input id="phone" type="tel" placeholder="Phone number"></label>
-        <label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
-        <button class="btn btn-primary full" id="auth-submit" type="submit">Login</button>
+
+        <label id="name-wrap" class="hidden">
+          Full name
+          <input id="full-name" name="name"
+                 autocomplete="name" placeholder="Your full name">
+        </label>
+
+        <label>
+          Email address
+          <input id="email" name="email" type="email"
+                 required autocomplete="email"
+                 placeholder="you@example.com">
+        </label>
+
+        <label id="phone-wrap" class="hidden">
+          Phone number
+          <input id="phone" name="phone" type="tel"
+                 placeholder="Phone number">
+        </label>
+
+        <label>
+          Password
+          <input id="password" name="password" type="password"
+                 required minlength="6"
+                 autocomplete="current-password"
+                 placeholder="At least 6 characters">
+        </label>
+
+        <button class="btn btn-primary full"
+                id="auth-submit" type="submit">
+          Login
+        </button>
+
       </form>
+
       <p id="auth-message" class="message" aria-live="polite"></p>
-      <p class="fine-print">Demo mode: use a sample account or create your own local prototype account.</p>
+
+      <p class="fine-print">
+        Register with your email and password.
+        Your account is securely managed by Supabase Authentication.
+      </p>
+
     </div>
   </div>
 
+  <!-- BOOKING MODAL -->
   <div class="modal-backdrop" id="booking-modal" aria-hidden="true">
+
     <div class="modal">
-      <button class="modal-close" data-close="booking-modal" aria-label="Close">×</button>
-      <p class="eyebrow">RESERVE YOUR SEATS</p><h2 id="booking-event-name">Book tickets</h2>
+      <button class="modal-close" data-close="booking-modal"
+              aria-label="Close">×</button>
+
+      <p class="eyebrow">RESERVE YOUR SEATS</p>
+      <h2 id="booking-event-name">Book tickets</h2>
       <p id="booking-event-detail" class="muted"></p>
+
       <form id="booking-form">
         <input type="hidden" id="booking-event-id">
-        <label>Number of tickets<input id="ticket-count" type="number" min="1" max="10" value="1" required></label>
-        <p class="total-line">Estimated total <strong id="booking-total">₹0.00</strong></p>
-        <button class="btn btn-primary full" type="submit" id="confirm-booking">Confirm Booking</button>
+
+        <label>
+          Number of tickets
+          <input id="ticket-count" type="number"
+                 min="1" max="10" value="1" required>
+        </label>
+
+        <p class="total-line">
+          Estimated total
+          <strong id="booking-total">₹0.00</strong>
+        </p>
+
+        <button class="btn btn-primary full"
+                type="submit" id="confirm-booking">
+          Confirm Booking
+        </button>
       </form>
+
       <p id="booking-message" class="message" aria-live="polite"></p>
       <p class="fine-print">Demo confirmation only. No payment will be taken.</p>
     </div>
   </div>
 
+  <!-- RECEIPT MODAL -->
   <div class="modal-backdrop" id="receipt-modal" aria-hidden="true">
+
     <div class="modal">
-      <button class="modal-close" data-close="receipt-modal" aria-label="Close">×</button>
-      <p class="eyebrow">BOOKING CONFIRMED</p><h2>Your ticket is reserved!</h2>
+      <button class="modal-close" data-close="receipt-modal"
+              aria-label="Close">×</button>
+
+      <p class="eyebrow">BOOKING CONFIRMED</p>
+      <h2>Your ticket is reserved!</h2>
+
       <div id="receipt-content" class="receipt"></div>
-      <button class="btn btn-primary full" id="receipt-done">Done</button>
+
+      <button class="btn btn-primary full" id="receipt-done">
+        Done
+      </button>
     </div>
   </div>
+
+  <!-- TOAST -->
   <div class="toast" id="toast" role="status"></div>
+
+  <!-- SUPABASE LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- MAIN JAVASCRIPT -->
   <script src="script.js"></script>
+
+  <!-- PAGE AND AUTHENTICATION CONTROLS -->
+  <script>
+    "use strict";
+
+    let authMode = "login";
+
+    const el = id => document.getElementById(id);
+
+    function showPage(page) {
+      document.querySelectorAll(".page").forEach(section => {
+        section.classList.toggle("active", section.id === page);
+      });
+
+      document.querySelectorAll("#main-nav a").forEach(link => {
+        link.classList.toggle("active", link.dataset.page === page);
+      });
+
+      if (page === "events") {
+        window.loadEvents?.();
+      }
+
+      if (page === "my-bookings") {
+        window.loadBookings?.();
+      }
+
+      if (page === "database") {
+        window.renderDatabase?.();
+      }
+
+      document.getElementById("main-nav").classList.remove("open");
+    }
+
+    function openAuth(mode = "login") {
+      el("auth-modal").classList.add("show");
+      el("auth-modal").setAttribute("aria-hidden", "false");
+      setAuthMode(mode);
+    }
+
+    function closeModal(id) {
+      el(id).classList.remove("show");
+      el(id).setAttribute("aria-hidden", "true");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+
+      const signup = mode === "signup";
+
+      el("auth-title").textContent =
+        signup ? "Create your account" : "Login to your account";
+
+      el("auth-submit").textContent =
+        signup ? "Register" : "Login";
+
+      el("login-tab").classList.toggle("active", !signup);
+      el("signup-tab").classList.toggle("active", signup);
+
+      el("name-wrap").classList.toggle("hidden", !signup);
+      el("phone-wrap").classList.toggle("hidden", !signup);
+
+      el("full-name").required = signup;
+      el("password").autocomplete =
+        signup ? "new-password" : "current-password";
+
+      el("auth-message").textContent = "";
+    }
+
+    document.querySelectorAll("#main-nav a").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        const page = link.dataset.page;
+        showPage(page);
+        location.hash = page;
+      });
+    });
+
+    el("open-auth").addEventListener("click", () => openAuth());
+
+    el("login-tab").addEventListener("click", () => setAuthMode("login"));
+    el("signup-tab").addEventListener("click", () => setAuthMode("signup"));
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => {
+        closeModal(button.dataset.close);
+      });
+    });
+
+    el("receipt-done").addEventListener("click", () => {
+      closeModal("receipt-modal");
+    });
+
+    el("auth-form").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const button = el("auth-submit");
+      const message = el("auth-message");
+
+      button.disabled = true;
+      button.textContent = "Please wait...";
+      message.textContent = "";
+
+      try {
+        if (authMode === "signup") {
+          const result = await window.register(
+            el("full-name").value.trim(),
+            el("email").value.trim(),
+            el("password").value,
+            el("phone").value.trim()
+          );
+
+          if (result) {
+            message.textContent = result.session
+              ? "Registration successful. You are logged in."
+              : "Registration submitted. Check your email for confirmation.";
+
+            if (result.session) {
+              closeModal("auth-modal");
+              el("auth-form").reset();
+            }
+          }
+        } else {
+          const result = await window.login(
+            el("email").value.trim(),
+            el("password").value
+          );
+
+          if (result) {
+            message.textContent = "Login successful!";
+            closeModal("auth-modal");
+            el("auth-form").reset();
+          }
+        }
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent =
+          authMode === "signup" ? "Register" : "Login";
+      }
+    });
+
+    el("refresh-events").addEventListener("click", () => {
+      window.loadEvents?.();
+    });
+
+    el("refresh-bookings").addEventListener("click", () => {
+      window.loadBookings?.();
+    });
+
+    el("mobile-menu").addEventListener("click", () => {
+      el("main-nav").classList.toggle("open");
+    });
+
+    window.addEventListener("hashchange", () => {
+      const page = location.hash.slice(1);
+      if (el(page)?.classList.contains("page")) {
+        showPage(page);
+      }
+    });
+
+    const initialPage = location.hash.slice(1);
+    if (el(initialPage)?.classList.contains("page")) {
+      showPage(initialPage);
+    }
+  </script>
+
 </body>
 </html>
