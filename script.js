@@ -8,8 +8,8 @@
 const $ = id => document.getElementById(id);
 
 // SUPABASE CONNECTION
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://lpsvsrsxchynmxpgjlhh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GbiTukrxsKEcsgX8B36-4Q_kQxPMT-G";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
